@@ -83,6 +83,94 @@ function Moon() {
   );
 }
 
+// Hero ornament — crescent, candlelight, crystal and a fan of tarot cards.
+// Drawn in SVG so there is no external image to break or watermark.
+function HeroArt() {
+  const star = (x, y, r, o) => (
+    <path
+      key={`${x}-${y}`}
+      d={`M ${x} ${y - r} L ${x + r * 0.28} ${y - r * 0.28} L ${x + r} ${y} L ${x + r * 0.28} ${y + r * 0.28} L ${x} ${y + r} L ${x - r * 0.28} ${y + r * 0.28} L ${x - r} ${y} L ${x - r * 0.28} ${y - r * 0.28} Z`}
+      fill="var(--gold)"
+      opacity={o}
+    />
+  );
+
+  return (
+    <div className="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 320 420" className="hero-art-svg">
+        <defs>
+          <radialGradient id="hero-moon-glow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#fff4d6" stopOpacity="0.55" />
+            <stop offset="55%" stopColor="#d4af6f" stopOpacity="0.16" />
+            <stop offset="100%" stopColor="#d4af6f" stopOpacity="0" />
+          </radialGradient>
+          <linearGradient id="hero-card-grad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#241a45" />
+            <stop offset="100%" stopColor="#100c22" />
+          </linearGradient>
+          <radialGradient id="hero-flame" cx="50%" cy="70%" r="50%">
+            <stop offset="0%" stopColor="#fff2c4" stopOpacity="0.95" />
+            <stop offset="60%" stopColor="#f0c674" stopOpacity="0.55" />
+            <stop offset="100%" stopColor="#e0a85a" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+
+        {/* Halo */}
+        <circle cx="160" cy="150" r="132" fill="url(#hero-moon-glow)" />
+        <circle cx="160" cy="150" r="112" fill="none" stroke="var(--gold)"
+                strokeWidth="0.5" strokeOpacity="0.28" strokeDasharray="1 6" />
+        <circle cx="160" cy="150" r="92" fill="none" stroke="var(--gold)"
+                strokeWidth="0.4" strokeOpacity="0.18" />
+
+        {/* Crescent moon */}
+        <path d="M 186 78 A 62 62 0 1 0 186 222 A 44 44 0 1 1 186 78 Z"
+              fill="#f2dda8" fillOpacity="0.9" />
+        <path d="M 186 78 A 62 62 0 1 0 186 222 A 44 44 0 1 1 186 78 Z"
+              fill="none" stroke="var(--gold)" strokeWidth="0.6" strokeOpacity="0.5" />
+
+        {/* Starlight */}
+        {star(96, 96, 6, 0.85)}
+        {star(236, 132, 4.5, 0.7)}
+        {star(112, 200, 4, 0.6)}
+        {star(220, 216, 7, 0.55)}
+        {star(148, 58, 3.5, 0.7)}
+
+        {/* Crystal */}
+        <g transform="translate(160 300)" stroke="var(--gold)" strokeWidth="0.7" fill="none">
+          <path d="M 0 -34 L 20 -8 L 12 30 L -12 30 L -20 -8 Z" fill="var(--gold)" fillOpacity="0.14" />
+          <path d="M 0 -34 L 0 30" strokeOpacity="0.45" />
+          <path d="M -20 -8 L 20 -8" strokeOpacity="0.45" />
+          <path d="M 0 -34 L 12 30" strokeOpacity="0.25" />
+          <path d="M 0 -34 L -12 30" strokeOpacity="0.25" />
+        </g>
+
+        {/* Candle */}
+        <g transform="translate(232 300)">
+          <ellipse cx="0" cy="-26" rx="16" ry="18" fill="url(#hero-flame)" />
+          <path d="M 0 -40 C -5 -30 -7 -24 0 -18 C 7 -24 5 -30 0 -40 Z" fill="#ffe9ad" fillOpacity="0.9" />
+          <rect x="-7" y="-16" width="14" height="34" rx="2" fill="#2a2046" stroke="var(--gold)" strokeWidth="0.6" strokeOpacity="0.6" />
+          <path d="M -7 -12 Q 0 -9 7 -12" fill="none" stroke="var(--gold)" strokeWidth="0.5" strokeOpacity="0.45" />
+        </g>
+
+        {/* Fanned tarot cards */}
+        {[-1, 0, 1].map((k) => (
+          <g key={k} transform={`translate(${86 + k * 58} 352) rotate(${k * 11})`}>
+            <rect x="-26" y="-40" width="52" height="84" rx="5"
+                  fill="url(#hero-card-grad)" stroke="var(--gold)" strokeWidth="0.6" strokeOpacity="0.55" />
+            <rect x="-21" y="-35" width="42" height="74" rx="3"
+                  fill="none" stroke="var(--gold)" strokeWidth="0.4" strokeOpacity="0.22" />
+            <path d="M 0 -14 L 4 -4 L 14 0 L 4 4 L 0 14 L -4 4 L -14 0 L -4 -4 Z"
+                  fill="var(--gold)" fillOpacity="0.55" />
+            <circle cx="0" cy="0" r="19" fill="none" stroke="var(--gold)" strokeWidth="0.4" strokeOpacity="0.35" />
+            <circle cx="0" cy="-22" r="1.4" fill="var(--gold)" fillOpacity="0.8" />
+            <circle cx="0" cy="22" r="1.4" fill="var(--gold)" fillOpacity="0.8" />
+          </g>
+        ))}
+      </svg>
+    </div>
+  );
+}
+
 // Eye-of-Horus-style glyph for section accents — abstract, original
 function EyeGlyph() {
   return (
@@ -345,7 +433,7 @@ function Nav() {
           {t.nav.book}
         </a>
         <p className={`nav-mobile-fine ${lang !== 'he' ? 'latin' : ''}`}
-           dir={dir}>{t.brand.focusLong}</p>
+           dir={dir}>{t.brand.focusShort}</p>
       </div>
     </nav>
   );
@@ -357,6 +445,7 @@ function Hero({ layout }) {
   const latin = lang !== 'he';
   return (
     <header id="top" className={`hero hero-${layout}`}>
+      <HeroArt />
       <div className="hero-content">
         <div className="hero-eyebrow reveal">
           <SmallStar size={10} opacity={0.7} />
@@ -375,6 +464,20 @@ function Hero({ layout }) {
         </div>
 
         <p className="hero-sub reveal reveal-delay-3" dir={dir}>{t.hero.tagline}</p>
+
+        <div className="hero-note reveal reveal-delay-3" dir={dir}>
+          <span className="hero-note-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18">
+              <path d="M12 3a9 9 0 1 0 9 9" fill="none" stroke="currentColor" strokeWidth="1.1" />
+              <path d="M15 3.5h5.5V9" fill="none" stroke="currentColor" strokeWidth="1.1" />
+              <path d="M20.2 3.8 12.5 11.5" fill="none" stroke="currentColor" strokeWidth="1.1" />
+            </svg>
+          </span>
+          <span className="hero-note-body">
+            <span className="hero-note-label">{t.hero.remoteLabel}</span>
+            <span>{t.hero.remoteNote}</span>
+          </span>
+        </div>
 
         <div className="hero-cta reveal reveal-delay-4">
           <a href="#booking" className="btn btn-primary">
@@ -576,9 +679,6 @@ function About() {
           <p className="lede">{t.about.lede}</p>
           <p>{t.about.p1}</p>
           <p>{t.about.p2}</p>
-          <p className={`about-ru ${lang !== 'he' ? 'latin' : ''}`} dir={lang === 'he' ? 'rtl' : 'ltr'}>
-            {t.about.extra}
-          </p>
           <ul className="credentials">
             {t.about.creds.map(([num, label], i) => (
               <li key={i}>
@@ -594,44 +694,100 @@ function About() {
 }
 
 // ── Services ─────────────────────────────────────────────────────────────────
-// Icons are positional; all copy comes from the active language dictionary.
-const SERVICE_ICONS = ['mystic', 'hamsa', 'star'];
+// Nine areas of guidance. Icons are positional and drawn as line art, so the
+// cards stay symmetrical and nothing depends on an external image.
+const SERVICE_ICONS = [
+  'eye', 'tarot', 'path', 'flame', 'shield', 'rings', 'coin', 'scales', 'candle',
+];
 
 function ServiceIcon({ type }) {
-  if (type === 'mystic' || type === 'crescent') return (
-    <svg viewBox="0 0 60 60" width="48" height="48" aria-hidden="true">
-      <path d="M 38 12 A 20 20 0 1 0 38 48 A 15 15 0 1 1 38 12 Z"
-            fill="none" stroke="var(--gold)" strokeWidth="0.9" />
-      <path d="M 27 23 C 27 23 22 29 22 33 A 5 5 0 0 0 32 33 C 32 29 27 23 27 23 Z"
-            fill="var(--gold)" fillOpacity="0.35" stroke="var(--gold)" strokeWidth="0.8" />
-      <circle cx="18" cy="20" r="1.3" fill="var(--gold)" />
-      <circle cx="15" cy="38" r="1" fill="var(--gold)" fillOpacity="0.7" />
+  const common = {
+    viewBox: '0 0 60 60', width: 44, height: 44,
+    fill: 'none', stroke: 'var(--gold)', strokeWidth: 0.9,
+  };
+
+  if (type === 'eye') return (
+    <svg {...common} aria-hidden="true">
+      <path d="M 8 30 Q 30 8 52 30 Q 30 52 8 30 Z" />
+      <circle cx="30" cy="30" r="9" />
+      <circle cx="30" cy="30" r="3.4" fill="var(--gold)" stroke="none" />
+      <path d="M 30 8 v 5 M 30 47 v 5 M 8 30 h 5 M 47 30 h 5" strokeOpacity="0.55" />
     </svg>
   );
-  if (type === 'hamsa' || type === 'sun') return (
-    <svg viewBox="0 0 60 60" width="48" height="48" aria-hidden="true">
-      <circle cx="30" cy="30" r="23" fill="none" stroke="var(--gold)" strokeWidth="0.5" strokeDasharray="2 3" strokeOpacity="0.6" />
-      <path d="M 23 44 C 19 44 18 38 18 33 C 18 29 16 27 17 24 C 18 21 21 22 22 25 C 22 19 24 16 26 16 C 28 16 29 19 29 23 C 29 19 30 16 32 16 C 34 16 36 19 36 25 C 37 22 40 21 41 24 C 42 27 40 29 40 33 C 40 38 39 44 35 44 Z"
-            fill="none" stroke="var(--gold)" strokeWidth="0.9" />
-      <path d="M 23 33 Q 29 27 35 33 Q 29 39 23 33 Z" fill="none" stroke="var(--gold)" strokeWidth="0.8" />
-      <circle cx="29" cy="33" r="2.2" fill="var(--gold)" />
+
+  if (type === 'tarot') return (
+    <svg {...common} aria-hidden="true">
+      <rect x="17" y="9" width="26" height="42" rx="3" transform="rotate(-8 30 30)" strokeOpacity="0.55" />
+      <rect x="19" y="8" width="26" height="42" rx="3" transform="rotate(7 30 30)" />
+      <path d="M 30 20 l 3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3 Z" fill="var(--gold)" fillOpacity="0.3" />
     </svg>
   );
-  // star / business guidance
+
+  if (type === 'path') return (
+    <svg {...common} aria-hidden="true">
+      <path d="M 16 50 C 24 38 36 34 44 10" strokeDasharray="2 4" />
+      <path d="M 44 10 l -2 9 M 44 10 l -9 2" />
+      <circle cx="16" cy="50" r="2.6" fill="var(--gold)" stroke="none" />
+      <path d="M 12 16 l 2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 Z" fill="var(--gold)" fillOpacity="0.5" />
+    </svg>
+  );
+
+  if (type === 'flame') return (
+    <svg {...common} aria-hidden="true">
+      <path d="M 30 12 C 22 24 18 30 18 37 a 12 12 0 0 0 24 0 c 0 -7 -4 -13 -12 -25 Z" />
+      <path d="M 30 32 c -4 5 -6 8 -6 11 a 6 6 0 0 0 12 0 c 0 -3 -2 -6 -6 -11 Z"
+            fill="var(--gold)" fillOpacity="0.3" />
+      <path d="M 14 52 h 32" strokeOpacity="0.5" />
+    </svg>
+  );
+
+  if (type === 'shield') return (
+    <svg {...common} aria-hidden="true">
+      <path d="M 30 9 L 48 16 v 14 c 0 11 -8 18 -18 22 -10 -4 -18 -11 -18 -22 V 16 Z" />
+      <path d="M 30 22 l 2.6 6.4 6.4 2.6 -6.4 2.6 -2.6 6.4 -2.6 -6.4 -6.4 -2.6 6.4 -2.6 Z"
+            fill="var(--gold)" fillOpacity="0.35" />
+    </svg>
+  );
+
+  if (type === 'rings') return (
+    <svg {...common} aria-hidden="true">
+      <circle cx="23" cy="30" r="12" />
+      <circle cx="37" cy="30" r="12" />
+      <path d="M 30 22 a 9 9 0 0 1 0 16" strokeOpacity="0.5" />
+    </svg>
+  );
+
+  if (type === 'coin') return (
+    <svg {...common} aria-hidden="true">
+      <circle cx="30" cy="30" r="20" />
+      <circle cx="30" cy="30" r="15" strokeOpacity="0.45" strokeDasharray="2 3" />
+      <path d="M 30 19 l 3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 Z" fill="var(--gold)" fillOpacity="0.3" />
+    </svg>
+  );
+
+  if (type === 'scales') return (
+    <svg {...common} aria-hidden="true">
+      <path d="M 30 11 v 38 M 18 49 h 24" />
+      <path d="M 12 22 h 36" strokeOpacity="0.7" />
+      <path d="M 12 22 l -6 12 h 12 Z" />
+      <path d="M 48 22 l -6 12 h 12 Z" />
+      <circle cx="30" cy="11" r="2.4" fill="var(--gold)" stroke="none" />
+    </svg>
+  );
+
+  // candle — personal, discreet consultation
   return (
-    <svg viewBox="0 0 60 60" width="48" height="48" aria-hidden="true">
-      <g transform="translate(30 30)" fill="none" stroke="var(--gold)" strokeWidth="0.9">
-        <circle r="22" strokeWidth="0.5" strokeDasharray="1 3" strokeOpacity="0.7" />
-        <path d="M 0 -22 L 4.5 -4.5 L 22 0 L 4.5 4.5 L 0 22 L -4.5 4.5 L -22 0 L -4.5 -4.5 Z" fill="var(--gold)" fillOpacity="0.15" />
-        <path d="M 0 -22 L 4.5 -4.5 L 22 0 L 4.5 4.5 L 0 22 L -4.5 4.5 L -22 0 L -4.5 -4.5 Z" />
-        <circle r="3.2" fill="var(--gold)" fillOpacity="0.6" stroke="none" />
-      </g>
+    <svg {...common} aria-hidden="true">
+      <path d="M 30 8 c -4 6 -6 9 -6 12 a 6 6 0 0 0 12 0 c 0 -3 -2 -6 -6 -12 Z" />
+      <rect x="23" y="26" width="14" height="24" rx="2" />
+      <path d="M 23 34 q 7 3 14 0" strokeOpacity="0.45" />
+      <path d="M 18 52 h 24" strokeOpacity="0.5" />
     </svg>
   );
 }
 
 function Services({ onSelectService }) {
-  const { t, lang } = useI18n();
+  const { t } = useI18n();
   return (
     <section id="services" className="section section-services">
       <div className="section-head">
@@ -639,30 +795,16 @@ function Services({ onSelectService }) {
         <h2 className="section-title display">{t.services.title}</h2>
         <Divider />
         <p className="section-sub">{t.services.sub}</p>
-        <p className={`section-sub-ru ${lang !== 'he' ? 'latin' : ''}`}
-           dir={lang === 'he' ? 'ltr' : undefined}>{t.services.subExtra}</p>
       </div>
       <div className="services-grid">
         {t.services.items.map((s, i) => (
           <article key={i} className={`service-card ${i === 1 ? 'service-featured' : ''}`}>
-            {s.tag && <div className="service-tag display">{s.tag}</div>}
+            <span className="service-index display" aria-hidden="true">
+              {String(i + 1).padStart(2, '0')}
+            </span>
             <div className="service-icon"><ServiceIcon type={SERVICE_ICONS[i]} /></div>
+            {s.tag && <div className="service-tag display">{s.tag}</div>}
             <h3 className="service-title display">{s.title}</h3>
-            <div className="service-meta">
-              <span>{s.duration}</span>
-              {s.subtitle && (
-                <>
-                  <i className="dot" />
-                  <span>{s.subtitle}</span>
-                </>
-              )}
-              {s.price && (
-                <>
-                  <i className="dot" />
-                  <span className="service-price">{s.price}</span>
-                </>
-              )}
-            </div>
             <p className="service-desc">{s.desc}</p>
             <ul className="service-features">
               {s.features.map((f, j) => (
@@ -685,7 +827,7 @@ function Services({ onSelectService }) {
                 }
               }}
             >
-              {s.cta}
+              {s.cta || t.services.cta}
             </a>
           </article>
         ))}
@@ -928,6 +1070,11 @@ function Contact({ phone, topicIndex }) {
                 <span className="whatsapp-arrow" aria-hidden="true">{dir === 'rtl' ? '←' : '→'}</span>
               </a>
             )}
+
+            <div className="contact-note" dir={dir}>
+              <span className="contact-note-label">{t.contact.remoteLabel}</span>
+              <p>{t.contact.remoteNote}</p>
+            </div>
           </div>
         </div>
 
@@ -987,10 +1134,11 @@ function Footer() {
           <SmallStar size={12} />
         </div>
         <p className="footer-tag">{t.footer.tag}</p>
-        <p className="footer-tag footer-tag-ru latin" dir="ltr">
-          {t.footer.tagExtra}
-        </p>
         <Divider width={180} />
+        <p className="footer-disclaimer">
+          <span className="footer-disclaimer-label">{t.footer.disclaimerLabel}</span>
+          {t.footer.disclaimer}
+        </p>
         <p className="footer-fine">
           © {new Date().getFullYear()} · {t.footer.fine}
         </p>
