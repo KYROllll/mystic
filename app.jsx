@@ -311,43 +311,156 @@ function LanguageSwitcher() {
 }
 
 // ── Starfield background ─────────────────────────────────────────────────────
+
+// Each sighting is freshly randomised — direction, entry point, tilt, length,
+// speed, aura hue and the quiet gap before the next one — so the sky never
+// falls into a recognisable rhythm.
+function makeMeteor() {
+  const rightward = Math.random() < 0.6;
+  const tilt = 14 + Math.random() * 30;            // degrees below horizontal
+  const duration = 950 + Math.random() * 1150;
+  const violet = Math.random() < 0.38;
+  return {
+    id: `m${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`,
+    life: duration + 180,
+    style: {
+      top: `${2 + Math.random() * 52}%`,
+      left: `${rightward ? Math.random() * 55 : 45 + Math.random() * 52}%`,
+      // Rightward meteors travel down-right; leftward ones are turned about
+      // so their head still leads and their tail still trails.
+      '--ang': `${rightward ? tilt : 180 - tilt}deg`,
+      '--dist': `${38 + Math.random() * 34}vmax`,
+      '--len': `${13 + Math.random() * 13}vmin`,
+      '--dur': `${Math.round(duration)}ms`,
+      '--aura': violet ? '150, 126, 214' : '240, 206, 146',
+      '--aura-soft': violet ? '208, 178, 252' : '255, 243, 214',
+    },
+  };
+}
+
+function useReducedMotion() {
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => setReduced(mq.matches);
+    update();
+    if (mq.addEventListener) mq.addEventListener('change', update);
+    else mq.addListener(update);
+    return () => {
+      if (mq.removeEventListener) mq.removeEventListener('change', update);
+      else mq.removeListener(update);
+    };
+  }, []);
+  return reduced;
+}
+
 function StarField({ density, animated, showMoon }) {
+  const reducedMotion = useReducedMotion();
+  const [meteors, setMeteors] = useState([]);
+
   const stars = useMemo(() => {
-    return Array.from({ length: density }, (_, i) => ({
-      id: i,
-      cx: Math.random() * 100,
-      cy: Math.random() * 100,
-      r: Math.random() * 1.1 + 0.3,
-      opacity: Math.random() * 0.6 + 0.2,
-      delay: Math.random() * 6,
-      duration: 3 + Math.random() * 5,
-    }));
+    return Array.from({ length: density }, (_, i) => {
+      const lo = 0.1 + Math.random() * 0.34;
+      const bright = i % 13 === 0;
+      return {
+        id: i,
+        cx: Math.random() * 100,
+        cy: Math.random() * 100,
+        r: bright ? 1.3 + Math.random() * 0.5 : Math.random() * 0.9 + 0.3,
+        opacity: Math.random() * 0.55 + 0.22,
+        lo,
+        hi: Math.min(1, lo + 0.35 + Math.random() * 0.45),
+        delay: Math.random() * 9,
+        duration: 2.4 + Math.random() * 6.5,
+        variant: i % 3 === 1,   // off-phase twinkle shape
+        gold: i % 9 === 0,
+        bright,
+      };
+    });
   }, [density]);
+
+  useEffect(() => {
+    if (reducedMotion) {
+      setMeteors([]);
+      return;
+    }
+    let alive = true;
+    const timers = [];
+    const spawn = () => {
+      if (!alive) return;
+      const meteor = makeMeteor();
+      setMeteors((list) => [...list.slice(-2), meteor]);
+      timers.push(setTimeout(() => {
+        if (alive) setMeteors((list) => list.filter((m) => m.id !== meteor.id));
+      }, meteor.life));
+      // Mostly a quiet sky, now and then a quick second streak.
+      const gap = Math.random() < 0.28
+        ? 1200 + Math.random() * 2200
+        : 5000 + Math.random() * 12000;
+      timers.push(setTimeout(spawn, gap));
+    };
+    timers.push(setTimeout(spawn, 1500 + Math.random() * 3500));
+    return () => {
+      alive = false;
+      timers.forEach(clearTimeout);
+    };
+  }, [reducedMotion]);
 
   return (
     <div className="starfield" aria-hidden="true">
       <div className="cosmic-glow" />
-      {/* Occasional shooting stars. Pure CSS streaks (opacity/transform only)
-          so they cost nothing on mobile; each has its own long, irregular
-          delay so they read as a chance sighting, not a loop. */}
+      {/* Meteors live only for one pass across the sky; JS retires each one and
+          schedules the next with a randomised delay. */}
       <div className="shooting-stars">
-        <span className="shoot shoot-a" />
-        <span className="shoot shoot-b" />
-        <span className="shoot shoot-c" />
-        <span className="shoot shoot-d" />
+        {meteors.map((m) => (
+          <span className="shoot" key={m.id} style={m.style}>
+            <span className="shoot-track">
+              <span className="shoot-aura" />
+              <span className="shoot-mid" />
+              <span className="shoot-core" />
+              <span className="shoot-halo" />
+              <span className="shoot-head" />
+            </span>
+          </span>
+        ))}
       </div>
       <svg className="stars-svg" preserveAspectRatio="none">
-        {stars.map((s) => (
-          <circle
-            key={s.id}
-            cx={`${s.cx}%`} cy={`${s.cy}%`} r={s.r}
-            fill="var(--ink)"
-            opacity={s.opacity}
-            style={animated ? {
-              animation: `twinkle ${s.duration}s ease-in-out ${s.delay}s infinite`
-            } : undefined}
-          />
-        ))}
+        <defs>
+          <radialGradient id="star-halo">
+            <stop offset="0%" style={{ stopColor: '#fff6df', stopOpacity: 0.55 }} />
+            <stop offset="45%" style={{ stopColor: 'var(--gold)', stopOpacity: 0.16 }} />
+            <stop offset="100%" style={{ stopColor: 'var(--gold)', stopOpacity: 0 }} />
+          </radialGradient>
+        </defs>
+        {stars.map((s) => {
+          const twinkle = animated ? {
+            '--tw-lo': s.lo.toFixed(2),
+            '--tw-hi': s.hi.toFixed(2),
+            animation: `${s.variant ? 'twinkleSoft' : 'twinkle'} ${s.duration}s ease-in-out ${s.delay}s infinite`,
+          } : undefined;
+          return (
+            <g key={s.id}>
+              {s.bright && (
+                <circle
+                  cx={`${s.cx}%`} cy={`${s.cy}%`} r={s.r * 8}
+                  fill="url(#star-halo)"
+                  opacity={0.55}
+                  style={animated ? {
+                    animation: `twinkle ${s.duration * 1.4}s ease-in-out ${s.delay}s infinite`,
+                    '--tw-lo': '0.2',
+                    '--tw-hi': '0.75',
+                  } : undefined}
+                />
+              )}
+              <circle
+                cx={`${s.cx}%`} cy={`${s.cy}%`} r={s.r}
+                opacity={s.opacity}
+                style={{ fill: s.gold ? 'var(--gold)' : 'var(--ink)', ...twinkle }}
+              />
+            </g>
+          );
+        })}
       </svg>
       {showMoon && (
         <div className="moon-wrap" style={{ animation: 'float 9s ease-in-out infinite' }}>

@@ -143,14 +143,22 @@ body { position: relative; }
   background: radial-gradient(ellipse at 30% 20%, var(--bg-2) 0%, var(--bg) 50%, var(--bg) 100%);
 }
 .starfield::before {
-  /* Soft purple gradient overlay */
+  /* Soft purple gradient overlay: the nebula. It breathes and drifts on a
+     minutes-long loop (transform only) so the sky never sits perfectly still. */
   content: '';
   position: absolute;
-  inset: 0;
+  inset: -8%;
   background:
-    radial-gradient(ellipse 60% 40% at 80% 90%, rgba(108, 65, 145, 0.22) 0%, transparent 60%),
-    radial-gradient(ellipse 50% 30% at 15% 80%, rgba(58, 78, 145, 0.18) 0%, transparent 60%),
-    radial-gradient(ellipse 40% 25% at 50% 0%,  rgba(212, 175, 111, 0.06) 0%, transparent 60%);
+    radial-gradient(ellipse 60% 40% at 80% 90%, rgba(108, 65, 145, 0.24) 0%, transparent 62%),
+    radial-gradient(ellipse 50% 30% at 15% 80%, rgba(58, 78, 145, 0.19) 0%, transparent 62%),
+    radial-gradient(ellipse 40% 25% at 50% 0%,  rgba(212, 175, 111, 0.07) 0%, transparent 60%),
+    radial-gradient(ellipse 34% 26% at 72% 34%, rgba(162, 112, 196, 0.1) 0%, transparent 65%);
+  animation: nebulaDrift 150s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes nebulaDrift {
+  from { transform: translate3d(-1.4%, 0.8%, 0) scale(1.02); }
+  to   { transform: translate3d(1.6%, -1.1%, 0) scale(1.06); }
 }
 .stars-svg {
   position: absolute;
@@ -168,6 +176,12 @@ body { position: relative; }
   filter: blur(80px);
   opacity: 0.6;
   pointer-events: none;
+  animation: glowBreathe 110s ease-in-out infinite alternate;
+}
+/* Opacity-only: the blurred layer is never re-rastered, only faded. */
+@keyframes glowBreathe {
+  from { opacity: 0.46; }
+  to   { opacity: 0.72; }
 }
 /* Vignette + a breath of moonlight at the top edge: extra depth for the sky
    without a single extra network request. */
@@ -183,9 +197,11 @@ body { position: relative; }
 }
 
 /* ── Shooting stars ─────────────────────────────────────────────────────── */
-/* Occasional, graceful streaks. Only opacity and transform animate, so the
-   compositor does all the work; the long dead stretch in the keyframes is
-   what makes them feel like a chance sighting rather than a loop. */
+/* Each meteor is spawned by JS at a random interval, crosses the sky once and
+   is removed — so greetings arrive irregularly instead of on a loop. A meteor
+   is built from four stacked, tapered layers (faint gold/violet aura, warm
+   mid glow, hot white core, bright head) and everything animated below is
+   transform/opacity only, which keeps phones on the compositor. */
 .shooting-stars {
   position: absolute;
   inset: 0;
@@ -193,59 +209,109 @@ body { position: relative; }
   pointer-events: none;
 }
 .shoot {
-  --shoot-angle: 24deg;
   position: absolute;
-  width: clamp(90px, 12vw, 180px);
-  height: 1px;
-  border-radius: 999px;
+  width: 0;
+  height: 0;
+  transform: rotate(var(--ang, 24deg));
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+.shoot-track {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  animation: meteor-fly var(--dur, 1400ms) cubic-bezier(.28, .46, .44, 1) both;
+  will-change: transform, opacity;
+}
+/* Tail layers: a long wedge that is needle-thin at the far end and widen into
+   the head, so the streak tapers instead of reading as a straight white bar. */
+.shoot-aura,
+.shoot-mid,
+.shoot-core {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  transform-origin: 100% 50%;
+  animation: meteor-tail var(--dur, 1400ms) cubic-bezier(.2, .5, .4, 1) both;
+  pointer-events: none;
+}
+.shoot-aura {
+  width: var(--len, 18vmin);
+  height: calc(var(--len, 18vmin) * 0.24);
+  transform: translate(-100%, -50%);
+  background: linear-gradient(90deg,
+      rgba(var(--aura), 0) 0%,
+      rgba(var(--aura), 0.05) 42%,
+      rgba(var(--aura), 0.14) 76%,
+      rgba(var(--aura-soft), 0.3) 100%);
+  clip-path: polygon(0 50%, 100% 0, 100% 100%);
+}
+.shoot-mid {
+  width: calc(var(--len, 18vmin) * 0.96);
+  height: calc(var(--len, 18vmin) * 0.08);
+  transform: translate(-100%, -50%);
   background: linear-gradient(90deg,
       rgba(255, 246, 224, 0) 0%,
-      rgba(255, 246, 224, 0.3) 55%,
-      rgba(255, 251, 238, 0.9) 100%);
-  opacity: 0;
-  box-shadow: 0 0 6px rgba(255, 238, 196, 0.45);
-  transform-origin: 100% 50%;
-  will-change: transform, opacity;
-  animation: shoot 17s cubic-bezier(.35, .15, .5, 1) infinite;
+      rgba(255, 243, 214, 0.1) 38%,
+      rgba(255, 248, 230, 0.48) 74%,
+      rgba(255, 252, 240, 0.86) 100%);
+  clip-path: polygon(0 50%, 100% 0, 100% 100%);
 }
-.shoot::after {
-  /* the warm head of the streak */
-  content: '';
+.shoot-core {
+  width: calc(var(--len, 18vmin) * 0.82);
+  height: max(1px, calc(var(--len, 18vmin) * 0.025));
+  transform: translate(-100%, -50%);
+  background: linear-gradient(90deg,
+      rgba(255, 253, 246, 0) 0%,
+      rgba(255, 253, 246, 0.35) 55%,
+      rgba(255, 255, 252, 0.95) 100%);
+  clip-path: polygon(0 50%, 100% 0, 100% 100%);
+}
+/* Soft bloom around the head — radial gradients, no filter (keeps phones fast). */
+.shoot-halo {
   position: absolute;
-  top: 50%;
-  right: -1px;
-  width: 3px;
-  height: 3px;
+  top: 0;
+  left: 0;
+  width: calc(var(--len, 18vmin) * 0.42);
+  height: calc(var(--len, 18vmin) * 0.42);
+  transform: translate(-50%, -50%);
   border-radius: 50%;
-  transform: translateY(-50%);
-  background: #fffaf0;
-  box-shadow: 0 0 9px 2px rgba(255, 240, 205, 0.7);
+  background: radial-gradient(circle at 50% 50%,
+      rgba(255, 253, 246, 0.5) 0%,
+      rgba(var(--aura-soft), 0.24) 32%,
+      rgba(var(--aura), 0.1) 55%,
+      transparent 72%);
+  pointer-events: none;
 }
-.shoot-a { top: 6%;  left: 6%;  animation-delay: 2s;    animation-duration: 16s; }
-.shoot-b { top: 24%; left: 44%; --shoot-angle: 17deg;
-           animation-delay: 9.5s; animation-duration: 21s; }
-.shoot-c { top: 12%; left: 62%; --shoot-angle: 31deg;
-           animation-delay: 15s;  animation-duration: 24s; }
-.shoot-d { top: 38%; left: 20%; --shoot-angle: 20deg;
-           animation-delay: 21s;  animation-duration: 28s; }
+.shoot-head {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 3.5px;
+  height: 3.5px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #fffdf8;
+  box-shadow:
+    0 0 4px 1px rgba(255, 252, 240, 0.9),
+    0 0 11px 2px rgba(255, 238, 200, 0.5);
+  pointer-events: none;
+}
 
-@keyframes shoot {
-  0%, 61% {
-    opacity: 0;
-    transform: translate3d(0, 0, 0) rotate(var(--shoot-angle));
-  }
-  63.5% {
-    opacity: 0.95;
-    transform: translate3d(0, 0, 0) rotate(var(--shoot-angle));
-  }
-  70% {
-    opacity: 0.6;
-    transform: translate3d(30vw, 15vh, 0) rotate(var(--shoot-angle));
-  }
-  72%, 100% {
-    opacity: 0;
-    transform: translate3d(40vw, 21vh, 0) rotate(var(--shoot-angle));
-  }
+@keyframes meteor-fly {
+  0%   { transform: translate3d(0, 0, 0); opacity: 0; }
+  11%  { opacity: 1; }
+  66%  { opacity: 0.95; }
+  100% { transform: translate3d(var(--dist, 45vmax), 0, 0); opacity: 0; }
+}
+@keyframes meteor-tail {
+  0%   { opacity: 0; scale: 0.18 1; }
+  14%  { opacity: 1; scale: 1 1; }
+  70%  { opacity: 0.9; scale: 1 1; }
+  100% { opacity: 0; scale: 1 1; }
 }
 .moon-wrap {
   position: absolute;
@@ -1926,8 +1992,13 @@ a.contact-value:hover { color: var(--gold); }
   .orb-ring,
   .orb-stage,
   .ring { animation: none !important; }
-  /* No streaks at all for people who ask for calm: the stars stay static. */
+  /* No streaks and no drifting sky for people who ask for calm: the stars
+     stay put, and only their gentle opacity twinkle is frozen by the rule
+     above. */
+  .shooting-stars { display: none !important; }
   .shoot { display: none !important; animation: none !important; }
+  .starfield::before,
+  .cosmic-glow { animation: none !important; }
 }
 
 .section-sub-ru {
