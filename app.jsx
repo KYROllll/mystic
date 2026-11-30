@@ -1122,7 +1122,6 @@ function Contact({ phone, topicIndex }) {
   const options = [...t.services.items.map((s) => s.topic), t.contact.topicOther];
   const [form, setForm] = useState({
     name: '',
-    phone: '',
     topic: String(topicIndex || 0),
     message: '',
   });
@@ -1134,12 +1133,11 @@ function Contact({ phone, topicIndex }) {
   const [sent, setSent] = useState(false);
   const submit = (e) => {
     e.preventDefault();
-    if (!form.name || !form.phone) return;
+    if (!form.name) return;
 
     const messageLines = [
       t.contact.waIntro,
       `${t.contact.waName}${form.name}`,
-      `${t.contact.waPhone}${form.phone}`,
       `${t.contact.waService}${options[Number(form.topic)] || form.topic}`,
     ];
     if (form.message && form.message.trim()) {
@@ -1177,7 +1175,6 @@ function Contact({ phone, topicIndex }) {
               ) : (
                 <span className="contact-value display contact-pending">{t.contact.pending}</span>
               )}
-              <div className="contact-hint">{t.contact.hours}</div>
             </div>
 
             {phone && (
@@ -1213,14 +1210,6 @@ function Contact({ phone, topicIndex }) {
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               placeholder={t.contact.namePh} />
-          </label>
-          <label className="form-field">
-            <span className="form-label">{t.contact.phone}</span>
-            <input
-              type="tel" required dir="ltr"
-              value={form.phone}
-              onChange={(e) => setForm({ ...form, phone: e.target.value })}
-              placeholder="053-964-6269" />
           </label>
           <label className="form-field">
             <span className="form-label">{t.contact.topic}</span>

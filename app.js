@@ -1647,7 +1647,6 @@ function Contact({
   const options = [...t.services.items.map(s => s.topic), t.contact.topicOther];
   const [form, setForm] = useState({
     name: '',
-    phone: '',
     topic: String(topicIndex || 0),
     message: ''
   });
@@ -1662,8 +1661,8 @@ function Contact({
   const [sent, setSent] = useState(false);
   const submit = e => {
     e.preventDefault();
-    if (!form.name || !form.phone) return;
-    const messageLines = [t.contact.waIntro, `${t.contact.waName}${form.name}`, `${t.contact.waPhone}${form.phone}`, `${t.contact.waService}${options[Number(form.topic)] || form.topic}`];
+    if (!form.name) return;
+    const messageLines = [t.contact.waIntro, `${t.contact.waName}${form.name}`, `${t.contact.waService}${options[Number(form.topic)] || form.topic}`];
     if (form.message && form.message.trim()) {
       messageLines.push(`${t.contact.waDetails}${form.message.trim()}`);
     }
@@ -1703,9 +1702,7 @@ function Contact({
     className: "contact-value display"
   }, phone) : /*#__PURE__*/React.createElement("span", {
     className: "contact-value display contact-pending"
-  }, t.contact.pending), /*#__PURE__*/React.createElement("div", {
-    className: "contact-hint"
-  }, t.contact.hours)), phone && /*#__PURE__*/React.createElement("a", {
+  }, t.contact.pending)), phone && /*#__PURE__*/React.createElement("a", {
     href: `https://wa.me/${phone.replace(/[^\d]/g, '').replace(/^0/, '972')}`,
     target: "_blank",
     rel: "noopener",
@@ -1752,20 +1749,6 @@ function Contact({
       name: e.target.value
     }),
     placeholder: t.contact.namePh
-  })), /*#__PURE__*/React.createElement("label", {
-    className: "form-field"
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "form-label"
-  }, t.contact.phone), /*#__PURE__*/React.createElement("input", {
-    type: "tel",
-    required: true,
-    dir: "ltr",
-    value: form.phone,
-    onChange: e => setForm({
-      ...form,
-      phone: e.target.value
-    }),
-    placeholder: "053-964-6269"
   })), /*#__PURE__*/React.createElement("label", {
     className: "form-field"
   }, /*#__PURE__*/React.createElement("span", {
