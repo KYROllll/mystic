@@ -76,7 +76,7 @@ const I18N = {
     },
     hero: {
       eyebrow: 'מיסטיק מרים · מדיום וראייה רוחנית',
-      name: 'מיסטיק מרים | מדיום, ראייה רוחנית, קלפי טארוט וייעוץ רוחני',
+      name: 'מיסטיק מרים · קלפי טארוט, ראייה רוחנית וייעוץ',
       tagline: 'מרגישה שמשהו בחיים שלך חסום? עוברת תקופה קשה, חוסר מזל, בלבול, קשיים בזוגיות, במשפחה או בפרנסה? אני מציעה ייעוץ רוחני, קריאה בקלפי טארוט, פתיחת דרך והכוונה אישית במגוון תחומים בחיים.',
       remoteNote: 'אין צורך להגיע פיזית – ניתן לקבל קריאה בקלפי טארוט וייעוץ רוחני גם דרך הטלפון או הוואטסאפ, מכל מקום בארץ.',
       remoteLabel: 'ייעוץ מרחוק',
@@ -242,7 +242,7 @@ const I18N = {
     },
     hero: {
       eyebrow: 'мистик Мирьям · медиум и духовное видение',
-      name: 'мистик Мирьям | медиум, духовное видение, Таро и духовное консультирование',
+      name: 'мистик Мирьям · Таро, духовное видение и консультирование',
       tagline: 'Чувствуете, что в вашей жизни что-то заблокировано? Переживаете трудный период, полосу невезения, растерянность, сложности в отношениях, в семье или с заработком? Я предлагаю духовное консультирование, чтение карт Таро, открытие пути и личное руководство в разных сферах жизни.',
       remoteNote: 'Приходить лично не нужно — чтение Таро и духовную консультацию можно получить по телефону или в WhatsApp из любой точки страны.',
       remoteLabel: 'Консультации на расстоянии',
@@ -408,7 +408,7 @@ const I18N = {
     },
     hero: {
       eyebrow: 'mistik Miriam · medium və ruhani baxış',
-      name: 'mistik Miriam | medium, ruhani baxış, tarot və ruhani məsləhət',
+      name: 'mistik Miriam · tarot, ruhani baxış və məsləhət',
       tagline: 'Həyatınızda nəyinsə bağlandığını hiss edirsiniz? Çətin bir dövr, bədbəxtlik, qarışıqlıq, münasibətlərdə, ailədə və ya dolanışıqda çətinliklər yaşayırsınız? Mən ruhani məsləhət, tarot kartı oxuması, yol açma və həyatın müxtəlif sahələrində şəxsi istiqamətləndirmə təklif edirəm.',
       remoteNote: 'Fiziki olaraq gəlməyə ehtiyac yoxdur — tarot oxuması və ruhani məsləhəti telefon və ya WhatsApp vasitəsilə ölkənin istənilən yerindən ala bilərsiniz.',
       remoteLabel: 'Məsafədən məsləhət',
@@ -574,7 +574,7 @@ const I18N = {
     },
     hero: {
       eyebrow: 'mistik Miriam · medyum ve ruhsal görüş',
-      name: 'mistik Miriam | medyum, ruhsal görüş, tarot ve ruhsal danışmanlık',
+      name: 'mistik Miriam · tarot, ruhsal görüş ve danışmanlık',
       tagline: 'Hayatınızda bir şeyin tıkandığını mı hissediyorsunuz? Zor bir dönem, şanssızlık, kafa karışıklığı, ilişkilerde, ailede ya da geçimde zorluklar mı yaşıyorsunuz? Ruhsal danışmanlık, tarot kartı okuması, yol açma ve hayatın farklı alanlarında kişisel rehberlik sunuyorum.',
       remoteNote: 'Fiziken gelmenize gerek yok — tarot okuması ve ruhsal danışmanlığı telefon ya da WhatsApp üzerinden ülkenin her yerinden alabilirsiniz.',
       remoteLabel: 'Uzaktan danışmanlık',
