@@ -13,6 +13,34 @@ const {
 
 // All copy lives in i18n.jsx; the brand mark itself (אור ודרך) is constant.
 
+// ── Google Ads contact conversion ────────────────────────────────────────────
+// The send_to value Google Ads shows for the contact conversion
+// (Goals → Conversions → the contact action → Tag setup → Use Google tag).
+// The same AW-18003737156 account is loaded by gtag.js in index.html.
+const ADS_CONTACT_SEND_TO = 'AW-18003737156/502RCMewwcIaEMSA-qZF';
+
+// Fired by every contact action: the WhatsApp buttons and the booking form.
+// The gtag.js library for the Ads ID is loaded in index.html next to GTM.
+function trackContactConversion(source) {
+  if (typeof window === 'undefined') return;
+  window.dataLayer = window.dataLayer || [];
+  // Also surfaced in the GTM-5RCMRZ5P dataLayer for reporting. Do not fire the
+  // same Google Ads conversion from GTM as well, or it will be counted twice.
+  window.dataLayer.push({
+    event: 'contact_conversion',
+    contact_source: source
+  });
+  if (typeof window.gtag === 'function' && /^AW-\d+\/.+/.test(ADS_CONTACT_SEND_TO)) {
+    window.gtag('event', 'conversion', {
+      send_to: ADS_CONTACT_SEND_TO,
+      event_category: 'contact',
+      event_label: source,
+      // Beacon keeps the hit alive when the click opens WhatsApp.
+      transport_type: 'beacon'
+    });
+  }
+}
+
 // ── Tweak defaults (persisted by the host on disk) ───────────────────────────
 const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
   "palette": ["#0d0a1a", "#d4af6f", "#f0e6d2"],
@@ -1661,7 +1689,7 @@ function Contact({
   const [sent, setSent] = useState(false);
   const submit = e => {
     e.preventDefault();
-    if (!form.name) return;
+    if (!form.name || sent) return;
     const messageLines = [t.contact.waIntro, `${t.contact.waName}${form.name}`, `${t.contact.waService}${options[Number(form.topic)] || form.topic}`];
     if (form.message && form.message.trim()) {
       messageLines.push(`${t.contact.waDetails}${form.message.trim()}`);
@@ -1670,8 +1698,12 @@ function Contact({
     const targetPhone = (phone || '053-964-6269').replace(/[^\d]/g, '').replace(/^0/, '972');
     const waUrl = `https://api.whatsapp.com/send?phone=${targetPhone}&text=${encodeURIComponent(fullMessage)}`;
     setSent(true);
-    // Direct navigation bypasses browser popup blockers on mobile and desktop
-    window.location.href = waUrl;
+    trackContactConversion('booking_form');
+    // Direct navigation bypasses browser popup blockers on mobile and desktop.
+    // The short delay lets the conversion beacon leave before the page unloads.
+    setTimeout(() => {
+      window.location.href = waUrl;
+    }, 300);
     setTimeout(() => setSent(false), 4000);
   };
   return /*#__PURE__*/React.createElement("section", {
@@ -1707,6 +1739,7 @@ function Contact({
     target: "_blank",
     rel: "noopener",
     className: "whatsapp-cta",
+    onClick: () => trackContactConversion('contact_card'),
     "aria-label": t.contact.waAria
   }, /*#__PURE__*/React.createElement("span", {
     className: "whatsapp-icon",
@@ -1898,6 +1931,7 @@ function App() {
     target: "_blank",
     rel: "noopener",
     className: "whatsapp-float",
+    onClick: () => trackContactConversion('floating_button'),
     "aria-label": dict.contact.waAria,
     title: dict.contact.waTitle
   }, /*#__PURE__*/React.createElement("svg", {
