@@ -97,7 +97,9 @@ function HeroArt() {
 
   return (
     <div className="hero-art" aria-hidden="true">
-      <svg viewBox="0 0 320 420" className="hero-art-svg">
+      {/* Extra padding around the drawing so the tilted outermost card and the
+          moon halo stay fully inside the frame at every size. */}
+      <svg viewBox="-20 -14 360 452" className="hero-art-svg">
         <defs>
           <radialGradient id="hero-moon-glow" cx="50%" cy="50%" r="50%">
             <stop offset="0%" stopColor="#fff4d6" stopOpacity="0.55" />
@@ -318,19 +320,21 @@ function LanguageSwitcher() {
 function makeMeteor() {
   const rightward = Math.random() < 0.6;
   const tilt = 14 + Math.random() * 30;            // degrees below horizontal
-  const duration = 950 + Math.random() * 1150;
-  const violet = Math.random() < 0.38;
+  // Slow, small and faint on purpose: a meteor should read as a distant
+  // glimmer, not a bright streak crossing the whole sky.
+  const duration = 2400 + Math.random() * 2200;
+  const violet = Math.random() < 0.32;
   return {
     id: `m${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`,
-    life: duration + 180,
+    life: duration + 250,
     style: {
-      top: `${2 + Math.random() * 52}%`,
+      top: `${4 + Math.random() * 44}%`,
       left: `${rightward ? Math.random() * 55 : 45 + Math.random() * 52}%`,
       // Rightward meteors travel down-right; leftward ones are turned about
       // so their head still leads and their tail still trails.
       '--ang': `${rightward ? tilt : 180 - tilt}deg`,
-      '--dist': `${38 + Math.random() * 34}vmax`,
-      '--len': `${13 + Math.random() * 13}vmin`,
+      '--dist': `${22 + Math.random() * 22}vmax`,
+      '--len': `${6 + Math.random() * 6}vmin`,
       '--dur': `${Math.round(duration)}ms`,
       '--aura': violet ? '150, 126, 214' : '240, 206, 146',
       '--aura-soft': violet ? '208, 178, 252' : '255, 243, 214',
@@ -390,17 +394,18 @@ function StarField({ density, animated, showMoon }) {
     const spawn = () => {
       if (!alive) return;
       const meteor = makeMeteor();
-      setMeteors((list) => [...list.slice(-2), meteor]);
+      setMeteors((list) => [...list.slice(-1), meteor]);
       timers.push(setTimeout(() => {
         if (alive) setMeteors((list) => list.filter((m) => m.id !== meteor.id));
       }, meteor.life));
-      // Mostly a quiet sky, now and then a quick second streak.
-      const gap = Math.random() < 0.28
-        ? 1200 + Math.random() * 2200
-        : 5000 + Math.random() * 12000;
+      // A quiet sky: long, irregular pauses with only an occasional second
+      // streak, so a meteor never feels like it was fired on a schedule.
+      const gap = Math.random() < 0.14
+        ? 4500 + Math.random() * 3000
+        : 9000 + Math.random() * 14000;
       timers.push(setTimeout(spawn, gap));
     };
-    timers.push(setTimeout(spawn, 1500 + Math.random() * 3500));
+    timers.push(setTimeout(spawn, 3000 + Math.random() * 4000));
     return () => {
       alive = false;
       timers.forEach(clearTimeout);
