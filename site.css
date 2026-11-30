@@ -755,11 +755,14 @@ body { position: relative; }
   opacity: 0.5;
   display: inline-block;
 }
+/* Centring lives on the standalone `translate` property: the float keyframes
+   animate `transform`, which would otherwise override a centring transform and
+   leave the indicator half its width off the centre line. */
 .scroll-hint {
   position: absolute;
-  bottom: 40px;
+  bottom: 32px;
   left: 50%;
-  transform: translateX(-50%);
+  translate: -50% 0;
   color: var(--ink-faint);
   text-decoration: none;
   font-size: 11px;
@@ -767,9 +770,15 @@ body { position: relative; }
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  justify-content: center;
+  gap: 18px;
+  text-align: center;
   animation: float 3s ease-in-out infinite;
 }
+/* Tracking adds a gap after the last letter only; pad the inline start by the
+   same amount so the word itself looks centred in both RTL and LTR. */
+.scroll-hint > span { padding-inline-start: 0.3em; }
+.scroll-hint svg { display: block; flex: none; }
 .scroll-hint:hover { color: var(--gold); }
 
 /* Split hero layout variant */
