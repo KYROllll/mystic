@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://kyrollll.github.io/mystic/sitemap.xml
+Sitemap: https://mysticc.co/sitemap.xml
