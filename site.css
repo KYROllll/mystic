@@ -113,6 +113,10 @@ body { position: relative; }
 /* Booking buttons land on the form card itself so the package selector and
    fields are in view without a second scroll. */
 #booking { scroll-margin-top: 96px; }
+/* The Card of the Day CTA should carry past the section's own top padding so
+   the three cards are already well inside the viewport when the scroll stops.
+   The section padding itself keeps the heading clear of the fixed nav. */
+#oracle { scroll-margin-top: 16px; }
 
 /* Visible keyboard focus, invisible for mouse users */
 :where(a, button, input, select, textarea):focus-visible {
@@ -1976,6 +1980,7 @@ a.contact-value:hover { color: var(--gold); }
   .voice-controls { margin-top: 28px; gap: 18px; }
   .quote-mark { font-size: 110px; top: -20px; inset-inline-end: -6px; }
   #booking { scroll-margin-top: 82px; }
+  #oracle { scroll-margin-top: 12px; }
   .contact-card { padding: 26px 22px 22px; }
   .contact-form { padding: 24px 20px 22px; }
   .contact-value { font-size: 20px; }
