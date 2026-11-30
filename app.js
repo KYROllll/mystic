@@ -639,7 +639,17 @@ function StarField({
     "aria-hidden": "true"
   }, /*#__PURE__*/React.createElement("div", {
     className: "cosmic-glow"
-  }), /*#__PURE__*/React.createElement("svg", {
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "shooting-stars"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "shoot shoot-a"
+  }), /*#__PURE__*/React.createElement("span", {
+    className: "shoot shoot-b"
+  }), /*#__PURE__*/React.createElement("span", {
+    className: "shoot shoot-c"
+  }), /*#__PURE__*/React.createElement("span", {
+    className: "shoot shoot-d"
+  })), /*#__PURE__*/React.createElement("svg", {
     className: "stars-svg",
     preserveAspectRatio: "none"
   }, stars.map(s => /*#__PURE__*/React.createElement("circle", {

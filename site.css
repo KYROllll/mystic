@@ -21,6 +21,22 @@ body { position: relative; }
 .hero-title-emph,
 .voice-name { overflow-wrap: break-word; }
 
+/* ── Depth + light tokens ───────────────────────────────────────────────── */
+/* One place for the layered card lighting, so every surface in the site
+   catches the same imaginary light from above. */
+:root {
+  --surface: linear-gradient(165deg,
+      rgba(255, 255, 255, 0.045) 0%,
+      rgba(255, 255, 255, 0.01) 42%,
+      rgba(0, 0, 0, 0.14) 100%);
+  --edge-light: inset 0 1px 0 rgba(255, 255, 255, 0.055);
+  --edge-shade: inset 0 -1px 0 rgba(0, 0, 0, 0.22);
+  --lift-rest: 0 22px 54px -42px rgba(0, 0, 0, 0.95);
+  --lift-hover: 0 34px 74px -38px rgba(0, 0, 0, 0.9),
+                0 0 44px -16px var(--gold-faint);
+  --r-card: 14px;
+}
+
 /* ── Layout primitives ──────────────────────────────────────────────────── */
 .site {
   position: relative;
@@ -32,12 +48,30 @@ body { position: relative; }
   position: relative;
   max-width: 1240px;
   margin: 0 auto;
-  padding: 120px 56px;
+  /* Rhythm tightens on small screens and breathes on large ones, without
+     changing the reading order or the anchor positions. */
+  padding: clamp(88px, 9vw, 132px) 56px;
   z-index: 2;
 }
 .section-head {
+  position: relative;
   text-align: center;
-  margin-bottom: 72px;
+  margin-bottom: clamp(52px, 5.4vw, 78px);
+}
+/* A pool of warm light behind every section heading ties the page together. */
+.section-head::before {
+  content: '';
+  position: absolute;
+  top: -70px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(760px, 96%);
+  height: 240px;
+  background: radial-gradient(ellipse 50% 50% at 50% 50%,
+      var(--gold-faint) 0%, transparent 72%);
+  opacity: 0.5;
+  pointer-events: none;
+  z-index: -1;
 }
 .section-eyebrow {
   font-size: 13px;
@@ -55,14 +89,16 @@ body { position: relative; }
   color: var(--ink);
   font-family: var(--display-font, 'Frank Ruhl Libre', serif);
   line-height: 1.1;
+  text-wrap: balance;
 }
 .section-sub {
   max-width: 580px;
   margin: 28px auto 0;
   font-size: 16px;
-  line-height: 1.7;
+  line-height: 1.75;
   color: var(--ink-soft);
   font-weight: 300;
+  text-wrap: pretty;
 }
 
 .display { font-family: var(--display-font, 'Frank Ruhl Libre', serif); }
@@ -133,6 +169,84 @@ body { position: relative; }
   opacity: 0.6;
   pointer-events: none;
 }
+/* Vignette + a breath of moonlight at the top edge: extra depth for the sky
+   without a single extra network request. */
+.starfield::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 120% 70% at 50% -10%, rgba(255, 250, 235, 0.05) 0%, transparent 55%),
+    radial-gradient(ellipse 90% 60% at 50% 108%, rgba(108, 65, 145, 0.14) 0%, transparent 65%);
+  box-shadow: inset 0 0 240px 70px rgba(0, 0, 0, 0.42);
+  pointer-events: none;
+}
+
+/* ── Shooting stars ─────────────────────────────────────────────────────── */
+/* Occasional, graceful streaks. Only opacity and transform animate, so the
+   compositor does all the work; the long dead stretch in the keyframes is
+   what makes them feel like a chance sighting rather than a loop. */
+.shooting-stars {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.shoot {
+  --shoot-angle: 24deg;
+  position: absolute;
+  width: clamp(90px, 12vw, 180px);
+  height: 1px;
+  border-radius: 999px;
+  background: linear-gradient(90deg,
+      rgba(255, 246, 224, 0) 0%,
+      rgba(255, 246, 224, 0.3) 55%,
+      rgba(255, 251, 238, 0.9) 100%);
+  opacity: 0;
+  box-shadow: 0 0 6px rgba(255, 238, 196, 0.45);
+  transform-origin: 100% 50%;
+  will-change: transform, opacity;
+  animation: shoot 17s cubic-bezier(.35, .15, .5, 1) infinite;
+}
+.shoot::after {
+  /* the warm head of the streak */
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: -1px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  transform: translateY(-50%);
+  background: #fffaf0;
+  box-shadow: 0 0 9px 2px rgba(255, 240, 205, 0.7);
+}
+.shoot-a { top: 6%;  left: 6%;  animation-delay: 2s;    animation-duration: 16s; }
+.shoot-b { top: 24%; left: 44%; --shoot-angle: 17deg;
+           animation-delay: 9.5s; animation-duration: 21s; }
+.shoot-c { top: 12%; left: 62%; --shoot-angle: 31deg;
+           animation-delay: 15s;  animation-duration: 24s; }
+.shoot-d { top: 38%; left: 20%; --shoot-angle: 20deg;
+           animation-delay: 21s;  animation-duration: 28s; }
+
+@keyframes shoot {
+  0%, 61% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(var(--shoot-angle));
+  }
+  63.5% {
+    opacity: 0.95;
+    transform: translate3d(0, 0, 0) rotate(var(--shoot-angle));
+  }
+  70% {
+    opacity: 0.6;
+    transform: translate3d(30vw, 15vh, 0) rotate(var(--shoot-angle));
+  }
+  72%, 100% {
+    opacity: 0;
+    transform: translate3d(40vw, 21vh, 0) rotate(var(--shoot-angle));
+  }
+}
 .moon-wrap {
   position: absolute;
   top: 8%;
@@ -174,6 +288,7 @@ body { position: relative; }
   backdrop-filter: blur(20px) saturate(140%);
   -webkit-backdrop-filter: blur(20px) saturate(140%);
   border-bottom: 0.5px solid var(--line);
+  box-shadow: 0 12px 30px -26px rgba(0, 0, 0, 0.9);
 }
 .nav-inner {
   position: relative;
@@ -354,25 +469,40 @@ body { position: relative; }
   white-space: nowrap;
 }
 .btn-primary {
-  background: var(--gold);
+  /* A soft top-lit bevel over the gold, plus a grounded shadow so the button
+     reads as a physical object rather than a flat fill. */
+  background-color: var(--gold);
+  background-image: linear-gradient(180deg,
+      rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0) 48%);
   color: var(--bg);
-  box-shadow: 0 4px 30px var(--gold-soft), inset 0 0 0 1px rgba(255,255,255,0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.18),
+    0 10px 26px -14px var(--gold-soft),
+    0 2px 5px rgba(0, 0, 0, 0.22);
 }
 .btn-primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 40px var(--gold-soft), inset 0 0 0 1px rgba(255,255,255,0.2);
-  background: var(--gold);
-  filter: brightness(1.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.16),
+    0 18px 38px -14px var(--gold-soft),
+    0 4px 10px rgba(0, 0, 0, 0.26);
+  filter: brightness(1.07);
 }
 .btn-ghost {
   background: transparent;
   color: var(--ink);
   border: 0.5px solid var(--line);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 .btn-ghost:hover {
   border-color: var(--gold);
   color: var(--gold);
   background: var(--gold-faint);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 10px 30px -16px var(--gold-soft);
 }
 .btn-block {
   display: flex;
@@ -428,10 +558,13 @@ body { position: relative; }
   margin: 0 auto 40px;
   padding: 16px 20px;
   text-align: start;
-  border-radius: 12px;
+  border-radius: var(--r-card);
   border: 0.5px solid var(--gold-soft);
   background: linear-gradient(135deg, rgba(212, 175, 111, 0.12), rgba(108, 65, 145, 0.12));
-  box-shadow: inset 0 0 30px var(--gold-faint);
+  box-shadow:
+    inset 0 0 30px var(--gold-faint),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 20px 44px -36px rgba(0, 0, 0, 0.9);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
 }
@@ -598,6 +731,7 @@ body { position: relative; }
       transparent 14px),
     linear-gradient(180deg, var(--bg-2), var(--bg));
   box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
     0 30px 80px rgba(0,0,0,0.4),
     0 0 0 1px var(--gold-faint),
     inset 0 0 60px rgba(0,0,0,0.3);
@@ -792,6 +926,7 @@ body { position: relative; }
   font-weight: 300;
   margin: 0 0 28px;
   letter-spacing: 0.01em;
+  text-wrap: pretty;
 }
 .about-text p {
   font-size: 16px;
@@ -799,6 +934,7 @@ body { position: relative; }
   margin: 0 0 18px;
   color: var(--ink-soft);
   font-weight: 300;
+  text-wrap: pretty;
 }
 .credentials {
   display: grid;
@@ -838,48 +974,62 @@ body { position: relative; }
 }
 .service-card {
   position: relative;
-  padding: 44px 24px 28px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.015);
+  padding: 46px 26px 30px;
+  border-radius: var(--r-card);
+  background-color: rgba(255, 255, 255, 0.012);
+  background-image: var(--surface);
   border: 0.5px solid var(--line);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  transition: all 0.4s cubic-bezier(.2,.7,.2,1);
+  box-shadow: var(--edge-light), var(--edge-shade), var(--lift-rest);
+  transition: transform 0.4s cubic-bezier(.2,.7,.2,1),
+              border-color 0.4s ease,
+              box-shadow 0.4s ease,
+              background-color 0.4s ease;
   display: flex;
   flex-direction: column;
   text-align: center;
   overflow: hidden;
 }
+/* Warm light spilling from above the card — barely there until hover. */
 .service-card::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, var(--gold-faint), transparent 40%);
-  opacity: 0;
+  background: radial-gradient(ellipse 90% 65% at 50% 0%,
+      var(--gold-faint) 0%, transparent 72%);
+  opacity: 0.5;
   transition: opacity 0.4s ease;
   pointer-events: none;
 }
 .service-card:hover {
   transform: translateY(-6px);
   border-color: var(--gold-soft);
-  background: rgba(212, 175, 111, 0.03);
+  background-color: rgba(212, 175, 111, 0.035);
+  box-shadow: var(--edge-light), var(--edge-shade), var(--lift-hover);
 }
-.service-card:hover::before { opacity: 0.6; }
+.service-card:hover::before { opacity: 1; }
 .service-featured {
   border-color: var(--gold-soft);
-  background: rgba(212, 175, 111, 0.04);
-  box-shadow: 0 20px 60px rgba(0,0,0,0.3), inset 0 0 0 0.5px var(--gold-faint);
+  background-color: rgba(212, 175, 111, 0.04);
+  box-shadow:
+    var(--edge-light),
+    inset 0 0 0 0.5px var(--gold-faint),
+    0 26px 64px -42px rgba(0, 0, 0, 0.95);
 }
 /* Card number, top corner — keeps the nine cards visually ordered */
 .service-index {
   position: absolute;
-  top: 14px;
-  inset-inline-end: 18px;
-  font-size: 13px;
-  letter-spacing: 0.14em;
+  top: 15px;
+  inset-inline-end: 19px;
+  font-size: 12.5px;
+  letter-spacing: 0.16em;
   color: var(--gold);
-  opacity: 0.4;
+  opacity: 0.5;
+  font-variant-numeric: tabular-nums;
+  transition: opacity 0.4s ease;
 }
+.service-card:hover .service-index { opacity: 0.85; }
 .service-tag {
   display: inline-block;
   margin: 0 auto 14px;
@@ -1060,7 +1210,11 @@ body { position: relative; }
   transform: translateY(-10px);
 }
 .tarot-card:not(:disabled):hover .card-inner {
-  box-shadow: 0 30px 60px rgba(0,0,0,0.55), 0 0 0 0.5px var(--gold-soft), 0 0 80px var(--gold-faint);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 30px 60px rgba(0,0,0,0.55),
+    0 0 0 0.5px var(--gold-soft),
+    0 0 80px var(--gold-faint);
 }
 .tarot-card.card-faded {
   opacity: 0.25;
@@ -1075,7 +1229,10 @@ body { position: relative; }
   border-radius: 10px;
   transform-style: preserve-3d;
   transition: transform 0.9s cubic-bezier(.2,.7,.2,1);
-  box-shadow: 0 20px 40px rgba(0,0,0,0.4), 0 0 0 0.5px var(--gold-faint);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 20px 40px rgba(0,0,0,0.4),
+    0 0 0 0.5px var(--gold-faint);
 }
 .card-picked .card-inner {
   transform: rotateY(180deg) scale(1.05);
@@ -1124,12 +1281,17 @@ body { position: relative; }
 .oracle-reveal {
   max-width: 600px;
   text-align: center;
-  padding: 36px 32px;
-  border-radius: 12px;
-  background: rgba(212, 175, 111, 0.04);
+  padding: 38px 34px;
+  border-radius: var(--r-card);
+  background-color: rgba(212, 175, 111, 0.035);
+  background-image: var(--surface);
   border: 0.5px solid var(--gold-soft);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
+  box-shadow:
+    var(--edge-light),
+    0 28px 64px -44px rgba(0, 0, 0, 0.95),
+    0 0 46px -22px var(--gold-soft);
 }
 .reveal-eyebrow {
   font-size: 12px;
@@ -1210,6 +1372,7 @@ body { position: relative; }
   font-style: italic;
   margin: 0 0 32px;
   letter-spacing: 0.01em;
+  text-wrap: pretty;
 }
 .voice-cite {
   display: flex;
@@ -1280,12 +1443,14 @@ body { position: relative; }
 }
 .contact-card {
   position: relative;
-  padding: 32px 36px 28px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.02);
+  padding: 34px 36px 30px;
+  border-radius: var(--r-card);
+  background-color: rgba(255, 255, 255, 0.016);
+  background-image: var(--surface);
   border: 0.5px solid var(--line);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
+  box-shadow: var(--edge-light), var(--edge-shade), var(--lift-rest);
   overflow: hidden;
 }
 .contact-card-glow {
@@ -1492,9 +1657,10 @@ a.contact-value:hover { color: var(--gold); }
   position: relative;
   margin-top: 20px;
   padding: 16px 18px;
-  border-radius: 10px;
+  border-radius: 12px;
   border: 0.5px solid var(--gold-soft);
   background: linear-gradient(135deg, rgba(212, 175, 111, 0.1), rgba(108, 65, 145, 0.1));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 .contact-note p {
   margin: 0;
@@ -1523,10 +1689,18 @@ a.contact-value:hover { color: var(--gold); }
 }
 .social-link:hover { color: var(--gold); }
 
+/* The form gets the same lit-glass surface as the contact card, so the two
+   halves of the booking block read as one composition. */
 .contact-form {
   display: flex;
   flex-direction: column;
   gap: 18px;
+  padding: 32px 34px 28px;
+  border-radius: var(--r-card);
+  background-color: rgba(255, 255, 255, 0.014);
+  background-image: var(--surface);
+  border: 0.5px solid var(--line);
+  box-shadow: var(--edge-light), var(--edge-shade), var(--lift-rest);
 }
 .form-field {
   display: flex;
@@ -1544,13 +1718,16 @@ a.contact-value:hover { color: var(--gold); }
 .form-field textarea {
   background: rgba(255, 255, 255, 0.025);
   border: 0.5px solid var(--line);
-  border-radius: 8px;
+  border-radius: 9px;
   padding: 14px 16px;
   color: var(--ink);
   font-family: inherit;
   font-size: 14px;
   outline: none;
-  transition: border-color 0.2s ease, background 0.2s ease;
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.25s ease;
 }
 .form-field textarea { resize: vertical; min-height: 100px; line-height: 1.6; }
 .form-field input:focus,
@@ -1558,6 +1735,9 @@ a.contact-value:hover { color: var(--gold); }
 .form-field textarea:focus {
   border-color: var(--gold);
   background: rgba(212, 175, 111, 0.04);
+  box-shadow:
+    0 0 0 3px var(--gold-faint),
+    inset 0 1px 2px rgba(0, 0, 0, 0.18);
 }
 .form-field input::placeholder,
 .form-field textarea::placeholder {
@@ -1671,6 +1851,7 @@ a.contact-value:hover { color: var(--gold); }
   .hero-split { padding-inline-start: 32px; }
   .about-text .lede { font-size: 24px; }
   .quote-mark { font-size: 150px; top: -30px; }
+  .contact-form { padding: 28px 26px 24px; }
   .footer { padding: 64px 32px 48px; }
 }
 
@@ -1713,6 +1894,7 @@ a.contact-value:hover { color: var(--gold); }
   .quote-mark { font-size: 110px; top: -20px; inset-inline-end: -6px; }
   #booking { scroll-margin-top: 82px; }
   .contact-card { padding: 26px 22px 22px; }
+  .contact-form { padding: 24px 20px 22px; }
   .contact-value { font-size: 20px; }
   .form-field input,
   .form-field select,
@@ -1744,6 +1926,8 @@ a.contact-value:hover { color: var(--gold); }
   .orb-ring,
   .orb-stage,
   .ring { animation: none !important; }
+  /* No streaks at all for people who ask for calm: the stars stay static. */
+  .shoot { display: none !important; animation: none !important; }
 }
 
 .section-sub-ru {

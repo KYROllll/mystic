@@ -327,6 +327,15 @@ function StarField({ density, animated, showMoon }) {
   return (
     <div className="starfield" aria-hidden="true">
       <div className="cosmic-glow" />
+      {/* Occasional shooting stars. Pure CSS streaks (opacity/transform only)
+          so they cost nothing on mobile; each has its own long, irregular
+          delay so they read as a chance sighting, not a loop. */}
+      <div className="shooting-stars">
+        <span className="shoot shoot-a" />
+        <span className="shoot shoot-b" />
+        <span className="shoot shoot-c" />
+        <span className="shoot shoot-d" />
+      </div>
       <svg className="stars-svg" preserveAspectRatio="none">
         {stars.map((s) => (
           <circle
